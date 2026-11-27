@@ -5,7 +5,7 @@ import { X, CheckCircle, AlertCircle, ShieldCheck, Loader2 } from 'lucide-react'
 import { useCart } from '@/context/CartContext';
 import { useMutation } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import { isIlorinRegistrationClosed, ILORIN_DEADLINE_FORMATTED } from '@/data/deadlines';
+import { isCampusRegistrationClosed, getCampusClosedMessage } from '@/data/deadlines';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -30,14 +30,12 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  const isIlorinClosed = campus === 'ilorin' && isIlorinRegistrationClosed();
+  const isCampusClosed = isCampusRegistrationClosed(campus);
 
   const mutation = useMutation({
     mutationFn: async (payload: object) => {
-      if (campus === 'ilorin' && isIlorinRegistrationClosed()) {
-        throw new Error(
-          `Registration and ordering for Ilorin campus closed on ${ILORIN_DEADLINE_FORMATTED}. No new orders can be submitted.`
-        );
+      if (isCampusRegistrationClosed(campus)) {
+        throw new Error(getCampusClosedMessage(campus));
       }
 
       const url = process.env.NEXT_PUBLIC_GAS_URL;
@@ -61,8 +59,8 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   if (!isOpen) return null;
 
   const validate = () => {
-    if (isIlorinClosed) {
-      setErrors({ name: `Registration for Ilorin closed on ${ILORIN_DEADLINE_FORMATTED}.` });
+    if (isCampusClosed) {
+      setErrors({ name: getCampusClosedMessage(campus) });
       return false;
     }
     const e: typeof errors = {};
@@ -82,7 +80,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isIlorinClosed || !validate()) return;
+    if (isCampusClosed || !validate()) return;
     mutation.mutate({ name, email, date, itemsString, totalItems, totalPrice, campus });
   };
 
@@ -154,7 +152,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
           ) : (
             /* ── Form ──── */
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {isIlorinClosed && (
+              {isCampusClosed && (
                 <div
                   role="alert"
                   className="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3.5 text-xs font-medium animate-fade-up"
@@ -163,7 +161,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                   <div>
                     <p className="font-bold text-red-900">Registration Closed</p>
                     <p className="mt-0.5 text-red-700 leading-relaxed">
-                      Registration for Ilorin campus closed on {ILORIN_DEADLINE_FORMATTED}. Orders are no longer accepted.
+                      {getCampusClosedMessage(campus)}
                     </p>
                   </div>
                 </div>
@@ -299,14 +297,14 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
               {/* Submit */}
               <button
                 type="submit"
-                disabled={mutation.isPending || items.length === 0 || isIlorinClosed}
+                disabled={mutation.isPending || items.length === 0 || isCampusClosed}
                 className="w-full h-12 bg-[#c8102e] hover:bg-[#a00d24] disabled:opacity-50 text-white font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm disabled:cursor-not-allowed"
               >
                 {mutation.isPending ? (
                   <>
                     <Loader2 size={16} className="animate-spin" /> Submitting…
                   </>
-                ) : isIlorinClosed ? (
+                ) : isCampusClosed ? (
                   'Registration Closed'
                 ) : (
                   'Submit & Receive Payment Details'

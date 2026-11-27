@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import { ILORIN_DEADLINE_TIMESTAMP, isIlorinRegistrationClosed } from '@/data/deadlines';
+import {
+  ILORIN_DEADLINE_TIMESTAMP,
+  isIlorinRegistrationClosed,
+  isOgbomoshoRegistrationClosed,
+} from '@/data/deadlines';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -10,6 +14,7 @@ export async function GET() {
     {
       serverTime: now,
       ilorinClosed: isIlorinRegistrationClosed(now),
+      ogbomoshoClosed: isOgbomoshoRegistrationClosed(),
       ilorinDeadline: ILORIN_DEADLINE_TIMESTAMP,
     },
     {

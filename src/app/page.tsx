@@ -3,7 +3,11 @@
 import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { MapPin, Clock } from 'lucide-react';
-import { subscribeToTime, getIlorinClosedSnapshot } from '@/data/deadlines';
+import {
+  subscribeToTime,
+  getIlorinClosedSnapshot,
+  isOgbomoshoRegistrationClosed,
+} from '@/data/deadlines';
 
 interface CampusItem {
   id: string;
@@ -15,7 +19,7 @@ interface CampusItem {
 const CAMPUSES: CampusItem[] = [
   { id: 'ilorin', name: 'Ilorin' },
   { id: 'lagos', name: 'Lagos' },
-  { id: 'ogbomosho', name: 'Ogbomosho', url: 'https://fc-ogbomosho.vercel.app/', isActiveStore: true },
+  { id: 'ogbomosho', name: 'Ogbomosho' },
   { id: 'ibadan', name: 'Ibadan' },
   { id: 'abuja', name: 'Abuja' },
   { id: 'osogbo', name: 'Osogbo' },
@@ -67,7 +71,9 @@ export default function CampusSelector() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 pt-4">
           {CAMPUSES.map((campus) => {
             const isIlorin = campus.id === 'ilorin';
-            const closed = isIlorin && isIlorinClosed;
+            const closed =
+              (isIlorin && isIlorinClosed) ||
+              (campus.id === 'ogbomosho' && isOgbomoshoRegistrationClosed());
 
             if (closed) {
               return (

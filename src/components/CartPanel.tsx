@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useParams } from 'next/navigation';
-import { isIlorinRegistrationClosed } from '@/data/deadlines';
+import { isCampusRegistrationClosed } from '@/data/deadlines';
 
 interface CartPanelProps {
   isOpen: boolean;
@@ -22,7 +22,7 @@ export default function CartPanel({
     useCart();
   const params = useParams();
   const campus = params?.campus as string | undefined;
-  const isIlorinClosed = campus === 'ilorin' && isIlorinRegistrationClosed();
+  const isIlorinClosed = isCampusRegistrationClosed(campus);
 
   // Escape to close
   useEffect(() => {

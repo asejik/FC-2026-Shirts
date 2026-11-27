@@ -20,6 +20,40 @@ export function isIlorinRegistrationClosed(currentTimeMs: number = Date.now()): 
 }
 
 /**
+ * Checks whether registration for Ogbomosho campus is closed.
+ */
+export function isOgbomoshoRegistrationClosed(): boolean {
+  return true;
+}
+
+/**
+ * Checks whether registration for a given campus is closed.
+ */
+export function isCampusRegistrationClosed(
+  campusId: string | undefined,
+  currentTimeMs: number = Date.now()
+): boolean {
+  const key = (campusId ?? '').toLowerCase();
+  if (key === 'ilorin') return isIlorinRegistrationClosed(currentTimeMs);
+  if (key === 'ogbomosho') return isOgbomoshoRegistrationClosed();
+  return false;
+}
+
+/**
+ * Returns the closed registration message for a closed campus.
+ */
+export function getCampusClosedMessage(campusId: string | undefined): string {
+  const key = (campusId ?? '').toLowerCase();
+  if (key === 'ilorin') {
+    return `Registration for Ilorin campus closed on ${ILORIN_DEADLINE_FORMATTED}. Orders are no longer accepted.`;
+  }
+  if (key === 'ogbomosho') {
+    return 'Registration and ordering for Ogbomosho campus is now closed. Orders are no longer accepted.';
+  }
+  return 'Registration and ordering for this campus is currently closed.';
+}
+
+/**
  * Subscriber helper for React useSyncExternalStore
  */
 export function subscribeToTime(callback: () => void): () => void {

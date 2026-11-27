@@ -83,13 +83,19 @@ function doPost(e) {
     const campusKey = (campus || 'ilorin').toLowerCase();
     const config = CAMPUS_CONFIG[campusKey] || CAMPUS_CONFIG['ilorin'];
 
-    // Registration deadline enforcement for Ilorin Campus:
-    // Closes Monday, November 9, 2026 at 08:00:00 WAT (07:00:00 UTC)
+    // Registration closure enforcement for closed campuses:
+    // Ilorin closed Monday, November 9, 2026 at 08:00:00 WAT (07:00:00 UTC)
     const ILORIN_DEADLINE_MS = new Date('2026-11-09T07:00:00Z').getTime();
     if (campusKey === 'ilorin' && new Date().getTime() >= ILORIN_DEADLINE_MS) {
       return ContentService.createTextOutput(JSON.stringify({
         status: 'error',
         message: 'Registration and ordering for Ilorin campus closed on Monday, November 9, 2026 at 8:00 AM WAT. Orders are no longer being accepted.'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (campusKey === 'ogbomosho') {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'error',
+        message: 'Registration and ordering for Ogbomosho campus is now closed. Orders are no longer being accepted.'
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
